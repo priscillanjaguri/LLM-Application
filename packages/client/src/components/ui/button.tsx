@@ -40,27 +40,30 @@ const buttonVariants = cva(
    }
 );
 
+type ButtonProps = React.ComponentPropsWithoutRef<'button'> &
+   VariantProps<typeof buttonVariants> &
+   (
+      | { asChild?: false; ref?: React.Ref<HTMLButtonElement> }
+      | { asChild?: boolean; ref?: never }
+   );
+
 function Button({
    className,
    variant = 'default',
    size = 'default',
    asChild = false,
+   ref,
    ...props
-}: React.ComponentProps<'button'> &
-   VariantProps<typeof buttonVariants> & {
-      asChild?: boolean;
-   }) {
-   const Comp = asChild ? Slot.Root : 'button';
+}: ButtonProps) {
+   const buttonProps = {
+      'data-slot': 'button',
+      'data-variant': variant,
+      'data-size': size,
+      className: cn(buttonVariants({ variant, size, className })),
+      ...props,
+   };
 
-   return (
-      <Comp
-         data-slot="button"
-         data-variant={variant}
-         data-size={size}
-         className={cn(buttonVariants({ variant, size, className }))}
-         {...props}
-      />
-   );
+   return asChild ? <Slot.Root {...buttonProps} /> : <button ref={ref} {...buttonProps} />;
 }
 
 export { Button, buttonVariants };
